@@ -13,6 +13,6 @@ export default defineConfig({
     colorScheme: 'light',
     trace: 'retain-on-failure',
     // The tests delete and overwrite files. Whatever the build contains, they can only reach this machine.
-    launchOptions: { args: ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1'] },
+    launchOptions: { args: ['--host-resolver-rules=MAP lumbung.lan 127.0.0.1, MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1'] },
   },
 });
