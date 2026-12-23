@@ -1,4 +1,6 @@
-FROM --platform=$BUILDPLATFORM oven/bun:1.3-alpine AS build
+FROM --platform=$BUILDPLATFORM node:24-alpine AS build
+# Bun only installs. Without Node in the image it would also run Vite, and it crashes there at times.
+COPY --from=oven/bun:1.3.5-alpine /usr/local/bin/bun /usr/local/bin/bun
 WORKDIR /src
 COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
