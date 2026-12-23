@@ -24,3 +24,7 @@ The production build calls the address in `VITE_API_URL` directly. Set it when b
 | `/login` | password login; the session lasts 7 days |
 
 Files are uploaded in parts of 20 MB because Cloudflare refuses requests above 100 MB. Sort, grid/list view and theme are saved in localStorage; the theme follows the system until you pick one. Lists load 25 files at a time (`PAGE_SIZE` in `src/lib/data.ts`) while you scroll. The name and logo are in `src/lib/components/Logo.svelte`.
+
+## Docker
+
+Every push to `main` is tested together with the API and published as `ghcr.io/lumbungfs/lumbung-web:latest`. The image serves the app and passes `/api` on to `storage-api`, so it needs no address or `WEB_ORIGIN`. Start both with the `compose.yaml` of [lumbung-api](https://github.com/lumbungfs/lumbung-api).
