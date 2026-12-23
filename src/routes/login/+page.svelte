@@ -26,7 +26,7 @@
   }
 </script>
 
-<svelte:head><title>Log in · {APP_NAME}</title></svelte:head>
+<svelte:head><title>Log in | {APP_NAME}</title></svelte:head>
 
 <main class="flex min-h-dvh flex-col bg-surface px-6 py-6 sm:px-10 sm:py-8">
   <Logo />
