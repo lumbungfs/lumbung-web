@@ -179,6 +179,9 @@ const PART_BYTES = 20 * 1024 * 1024;
 
 const UPLOAD_ATTEMPTS = 8;
 
+/** Not crypto.randomUUID: browsers only have that with HTTPS, and at home there is none. */
+const uploadId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
+
 /**
  * Uploads into `folder`. A folder upload's `webkitRelativePath` (a/b/c.txt) recreates a/b.
  * A lost connection is retried for about 40 seconds. Throws a 409 ApiError if the file
@@ -188,7 +191,7 @@ export async function uploadFile(file: File, folder: string, overwrite: boolean,
   const relative = file.webkitRelativePath || file.name;
   if (!relative.split('/').every(validName)) throw new ApiError(400, 'Name contains forbidden characters');
   const target = query(`${folder}/${relative}`);
-  const base = `${API}/api/upload?${target}&size=${file.size}&overwrite=${overwrite}&id=${crypto.randomUUID().replaceAll('-', '')}`;
+  const base = `${API}/api/upload?${target}&size=${file.size}&overwrite=${overwrite}&id=${uploadId()}`;
   let offset = 0;
   do {
     const part = file.slice(offset, offset + PART_BYTES);
