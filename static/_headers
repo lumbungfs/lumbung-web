@@ -1,0 +1,5 @@
+# Cloudflare only. Same as vercel.json and nginx.conf.
+/*
+  Content-Security-Policy: frame-ancestors 'self'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
