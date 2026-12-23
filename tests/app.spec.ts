@@ -24,7 +24,8 @@ test('titles', async ({ page, server }) => {
   await page.goto('/login');
   await expect(page).toHaveTitle('Log in | Lumbung');
   await login(page);
-  await expect(page).toHaveTitle('hdd | Lumbung');
+  await expect(page).toHaveTitle('HDD | Lumbung');
+  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'HDD' })).toContainText(/^\s*HDD/);
   await card(page, 'Kerja').dblclick();
   await expect(page).toHaveTitle('Kerja | Lumbung');
   await page.getByRole('link', { name: 'Photos' }).click();
