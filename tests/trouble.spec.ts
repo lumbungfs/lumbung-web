@@ -10,7 +10,7 @@ test('a short hiccup goes unnoticed', async ({ page, server }) => {
   await expect(page.getByRole('alert')).toHaveCount(0);
 });
 
-test('server down: says so and comes back by itself', async ({ page, server }) => {
+test('server down: says so and Try again brings it back', async ({ page, server }) => {
   server.put('Kerja/a.txt');
   await login(page, '/folders/hdd/Kerja');
   await expect(cards(page)).toHaveCount(1);
@@ -23,8 +23,10 @@ test('server down: says so and comes back by itself', async ({ page, server }) =
 
   await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('button').first().click();
   await expect(page.getByRole('heading', { name: 'Cannot open your files' })).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText('Please check your server')).toBeVisible();
   server.mode = 'up';
-  await expect(card(page, 'Kerja')).toBeVisible({ timeout: 15_000 });
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(card(page, 'Kerja')).toBeVisible();
 });
 
 test('a server that hangs is given up', async ({ page, server }) => {
