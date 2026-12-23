@@ -302,7 +302,7 @@
   }
 </script>
 
-<svelte:head><title>{title} · {APP_NAME}</title></svelte:head>
+<svelte:head><title>{title} | {APP_NAME}</title></svelte:head>
 
 <svelte:window
   {onkeydown}
