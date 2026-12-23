@@ -5,7 +5,7 @@ import { createReadStream, existsSync, mkdirSync, mkdtempSync, readFileSync, rmS
 import http from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, extname, join, resolve } from 'node:path';
-import { apiProgram } from './setup';
+import { API_URL, apiProgram } from './setup';
 
 export const PASSWORD = 'rahasia-untuk-tes';
 
@@ -37,8 +37,11 @@ const listen = async (server: http.Server) => {
 };
 
 /** Every test gets its own API with an empty disk, and the built website in front of it (like nginx.conf). */
-export const test = base.extend<{ server: Server; errors: string[] }>({
-  server: async ({}, use) => {
+export const test = base.extend<{ server: Server; errors: string[]; apart: boolean }>({
+  /** Website and API on different addresses, like on Vercel or Cloudflare. Otherwise on one, like in Docker. */
+  apart: [false, { option: true }],
+
+  server: async ({ apart }, use) => {
     const dir = mkdtempSync(join(tmpdir(), 'lumbung-test-'));
     const disk = join(dir, 'disk');
     mkdirSync(disk);
@@ -47,19 +50,25 @@ export const test = base.extend<{ server: Server; errors: string[] }>({
     probe.close();
     await once(probe, 'close');
 
+    const site = http.createServer((req, res) => handle(req, res));
+    const apiSite = http.createServer((req, res) => handle(req, res));
+    const url = `http://localhost:${await listen(site)}`;
+    const apiUrl = apart ? `http://localhost:${await listen(apiSite)}` : '';
+
     const api = spawn(apiProgram, {
       cwd: dir, // its search index goes here
-      env: { ...process.env, APP_HOST: '127.0.0.1', APP_PORT: `${apiPort}`, PASSWORD, JWT_SECRET: 'k'.repeat(40), STORAGE_MOUNTS: `hdd:${disk}`, WEB_ORIGIN: '' },
+      env: { ...process.env, APP_HOST: '127.0.0.1', APP_PORT: `${apiPort}`, PASSWORD, JWT_SECRET: 'k'.repeat(40), STORAGE_MOUNTS: `hdd:${disk}`, WEB_ORIGIN: apart ? url : '' },
     });
     let log = '';
     api.stderr.on('data', (d) => (log += d));
 
-    const site = http.createServer((req, res) => {
+    const handle: http.RequestListener = (req, res) => {
       const path = req.url!.split('?')[0]!;
       if (!path.startsWith('/api/')) {
         const file = join('build', path);
         const found = extname(path) && existsSync(file) ? file : 'build/index.html';
         res.writeHead(200, { 'content-type': types[extname(found)] ?? 'application/octet-stream' });
+        if (extname(found) === '.js') return void res.end(readFileSync(found, 'utf8').replaceAll(API_URL, apiUrl));
         return void createReadStream(found).pipe(res);
       }
       server.calls.push(`${req.method} ${req.url}`);
@@ -78,11 +87,11 @@ export const test = base.extend<{ server: Server; errors: string[] }>({
       });
       forward.on('error', () => res.destroy());
       req.pipe(forward);
-    });
+    };
 
     const at = (path: string) => resolve(disk, path);
     const server: Server = {
-      url: `http://localhost:${await listen(site)}`,
+      url,
       mode: 'up',
       calls: [],
       put(path, content = path) {
@@ -101,13 +110,19 @@ export const test = base.extend<{ server: Server; errors: string[] }>({
 
     await use(server);
 
-    site.closeAllConnections();
-    site.close();
+    for (const s of [site, apiSite]) {
+      s.closeAllConnections();
+      s.close();
+    }
     if (api.exitCode === null) {
       api.kill();
       await once(api, 'exit');
     }
-    rmSync(dir, { recursive: true, force: true, maxRetries: 10 });
+    try {
+      rmSync(dir, { recursive: true, force: true, maxRetries: 5 });
+    } catch {
+      // Windows keeps the folder while ffmpeg finishes a preview. It is in the temp folder anyway.
+    }
   },
 
   baseURL: async ({ server }, use) => use(server.url),
