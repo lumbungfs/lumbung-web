@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { parentOf } from '#lib/data.ts';
+  import { label, parentOf } from '#lib/data.ts';
   import { formatDate, formatSize } from '#lib/format.ts';
   import type { FileItem } from '#lib/types.ts';
   import DotsThreeIcon from 'phosphor-svelte/lib/DotsThreeIcon';
@@ -67,7 +67,7 @@
   <FileIcon kind="folder" size={32} />
   <span class="min-w-0 flex-1">
     <span class="block truncate text-[14px] font-medium" title={item.name}>{item.name}</span>
-    {#if showPath}<span class="block truncate text-[12.5px] text-mute">{parentOf(item.id)}</span>{/if}
+    {#if showPath}<span class="block truncate text-[12.5px] text-mute">{label(parentOf(item.id))}</span>{/if}
   </span>
   {@render menuButton(item)}
 {/snippet}
@@ -77,7 +77,7 @@
   <div class="flex items-start gap-1 pt-2 pl-1">
     <span class="min-w-0 flex-1">
       <span class="block truncate text-[14px] font-medium" title={item.name}>{item.name}</span>
-      <span class="block truncate text-[12.5px] text-mute">{showPath ? parentOf(item.id) : `${formatSize(item.size)} · ${formatDate(item.updatedAt)}`}</span>
+      <span class="block truncate text-[12.5px] text-mute">{showPath ? label(parentOf(item.id)) : `${formatSize(item.size)} · ${formatDate(item.updatedAt)}`}</span>
     </span>
     {@render menuButton(item)}
   </div>
