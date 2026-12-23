@@ -3,8 +3,8 @@ import type { Collection, FileItem, FileKind, Sort, Storage } from './types';
 
 // Everything the app knows about the storage API (lumbung-api) is in this file.
 
-/** Empty in dev: Vite proxies /api, see vite.config.ts. */
-const API = import.meta.env.VITE_API_URL ?? '';
+/** Empty when the API is on the same address: in dev through Vite, in Docker through nginx. */
+const API = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '');
 
 export class ApiError extends Error {
   /** HTTP status, or 0 when the server could not be reached. */
