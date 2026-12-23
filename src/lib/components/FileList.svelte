@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { parentOf } from '#lib/data.ts';
+  import { label, parentOf } from '#lib/data.ts';
   import { formatDate, formatSize } from '#lib/format.ts';
   import type { FileItem } from '#lib/types.ts';
   import DotsThreeIcon from 'phosphor-svelte/lib/DotsThreeIcon';
@@ -48,7 +48,7 @@
             <span class="min-w-0">
               <span class="block truncate font-medium" title={item.name}>{item.name}</span>
               {#if showPath}
-                <span class="block truncate text-[12.5px] text-mute">{parentOf(item.id)}</span>
+                <span class="block truncate text-[12.5px] text-mute">{label(parentOf(item.id))}</span>
               {:else}
                 <span class="block truncate text-[12.5px] text-mute sm:hidden">{item.kind === 'folder' ? '' : `${formatSize(item.size)} · `}{formatDate(item.updatedAt)}</span>
               {/if}
