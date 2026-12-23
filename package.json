@@ -10,7 +10,7 @@
   },
   "devDependencies": {
     "@fontsource-variable/hanken-grotesk": "^5.3.1",
-    "@sveltejs/adapter-auto": "^9.0.0",
+    "@sveltejs/adapter-static": "^4.0.0",
     "@sveltejs/kit": "^3.5.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tailwindcss/vite": "^4.3.5",
