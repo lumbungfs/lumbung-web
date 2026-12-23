@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { FileKind, Sort, View } from '#lib/types.ts';
+  import ArrowClockwiseIcon from 'phosphor-svelte/lib/ArrowClockwiseIcon';
   import CaretRightIcon from 'phosphor-svelte/lib/CaretRightIcon';
   import ListIcon from 'phosphor-svelte/lib/ListIcon';
   import MagnifyingGlassIcon from 'phosphor-svelte/lib/MagnifyingGlassIcon';
@@ -9,7 +10,7 @@
   import Dropdown from './Dropdown.svelte';
   import NewMenu from './NewMenu.svelte';
 
-  let { title, summary, crumbs, search = $bindable(), type, sort, view, canAdd, canFilter, onmenu, onnavigate, ontype, onsort, onview, onupload, onnewfolder }: {
+  let { title, summary, crumbs, search = $bindable(), type, sort, view, canAdd, canFilter, onmenu, onnavigate, ontype, onsort, onview, onrefresh, onupload, onnewfolder }: {
     title: string;
     summary: string;
     /** Path to the open folder, itself last. Empty outside a folder. */
@@ -26,6 +27,7 @@
     ontype: (t: FileKind | '') => void;
     onsort: (s: Sort) => void;
     onview: (v: View) => void;
+    onrefresh: () => void;
     onupload: (files: File[]) => void;
     onnewfolder: () => void;
   } = $props();
@@ -107,7 +109,8 @@
     <div class="flex items-center gap-0.5 max-sm:-ml-2.5 max-sm:w-full">
       {#if canFilter}<Dropdown label="Filter by type" options={types} value={type} onchange={ontype} />{/if}
       <Dropdown label="Sort" options={sorts} value={sort} onchange={onsort} />
-      <div role="group" aria-label="View" class="flex max-sm:ml-auto sm:ml-1.5">
+      <button type="button" aria-label="Refresh" title="Refresh" class="btn-icon max-sm:ml-auto sm:ml-1.5" onclick={onrefresh}><ArrowClockwiseIcon size={18} /></button>
+      <div role="group" aria-label="View" class="flex">
         {#each views as v (v.value)}
           <button type="button" aria-label={v.label} aria-pressed={view === v.value} class="btn-icon {view === v.value ? 'bg-hover text-ink' : ''}" onclick={() => onview(v.value)}>
             <v.icon size={18} />
