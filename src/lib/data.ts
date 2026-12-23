@@ -126,9 +126,12 @@ export async function listFiles({ folder, q, collection, type, sort }: ListQuery
 /** `hdd/a/b.txt` → `hdd/a` */
 export const parentOf = (id: string) => id.slice(0, id.lastIndexOf('/'));
 
+/** How a storage or path is shown: `hdd/a/b` → `HDD/a/b`. Links keep the real name. */
+export const label = (id: string) => id.replace(/^[^/]+/, (storage) => storage.toUpperCase());
+
 export const breadcrumb = (folder: string) => {
   const parts = folder.split('/').filter(Boolean);
-  return parts.map((name, i) => ({ id: parts.slice(0, i + 1).join('/'), name }));
+  return parts.map((name, i) => ({ id: parts.slice(0, i + 1).join('/'), name: i ? name : label(name) }));
 };
 
 const extensions = {
