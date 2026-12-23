@@ -13,7 +13,7 @@
   import Sidebar from '#lib/components/Sidebar.svelte';
   import Viewer from '#lib/components/Viewer.svelte';
   import {
-    addFolder, ApiError, breadcrumb, canView, deleteFile, downloadUrl, folderUrl, isDown, listFiles, listStorages, logout, PAGE_SIZE, parentOf, renameFile, uploadFile, validName,
+    addFolder, ApiError, breadcrumb, canView, deleteFile, downloadUrl, folderUrl, isDown, listFiles, listStorages, logout, PAGE_SIZE, parentOf, pause, renameFile, rescan, uploadFile, validName,
   } from '#lib/data.ts';
   import type { FileItem, FileKind, Sort, View } from '#lib/types.ts';
   import XIcon from 'phosphor-svelte/lib/XIcon';
@@ -92,6 +92,29 @@
     version++;
     list = l;
     storages = s;
+  }
+
+  let refreshing = false;
+  async function refresh() {
+    if (refreshing) return;
+    refreshing = true;
+    if (!unsent.length) clearNotice(); // failed uploads keep their "Try again"
+    try {
+      await rescan();
+      // Folders come from the disk, the other lists from the index.
+      // ponytail: a scan that takes longer than this shows up at the next refresh.
+      if (q || query.collection) await pause(1000);
+      await reload();
+    } catch (e) {
+      failed(e, 'Could not refresh');
+    } finally {
+      refreshing = false;
+    }
+  }
+
+  /** Back on this tab: files may have been changed from a phone or another computer. */
+  function onvisibilitychange() {
+    if (document.visibilityState === 'visible' && !loadingMore) reload().catch(() => {});
   }
 
   /** Loads the next page shortly before the end of the list scrolls into view. */
@@ -312,6 +335,8 @@
   }}
 />
 
+<svelte:document {onvisibilitychange} />
+
 <AppShell ondropfiles={upload} bind:menuOpen>
   {#snippet sidebar()}
     <Sidebar {storages} {folder} collection={query.collection} onlogout={signOut} />
@@ -332,6 +357,7 @@
     ontype={setType}
     onsort={setSort}
     onview={(v) => (view = v)}
+    onrefresh={refresh}
     onupload={upload}
     onnewfolder={newFolder}
   />
