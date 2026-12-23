@@ -8,11 +8,18 @@ SvelteKit app for [lumbung-api](https://github.com/lumbungfs/lumbung-api). It ru
 bun install
 bun run dev     # http://localhost:5173
 bun run check   # typecheck
+bun run test    # browser tests
 ```
 
 In dev, Vite forwards `/api` to `http://localhost:3003`. For an API elsewhere, put `API_URL=https://api.example.com` in `.env.local`. You then see and change the **real files** on that server.
 
 The production build calls the address in `VITE_API_URL` directly. Set it when building, or in `.env.production` (see `.env.example`). The API must have `WEB_ORIGIN` set to the address of the website, and both must be subdomains of the same domain for the login cookie to work.
+
+## Tests
+
+`bun run test` builds the app and clicks through it in Chrome, with the real API behind it: login, uploads, rename and delete, search, paging, and what happens when the server is down, slow or offline. It needs Chrome, Go, and `lumbung-api` in a folder next to this one (or its path in `LUMBUNG_API`).
+
+Every test gets its own API with an empty temporary disk, and the browser cannot reach anything but this machine, so your own files are safe. Useful: `bun run test --headed` to watch, `bun run test --grep upload` for one part.
 
 ## Routes
 
