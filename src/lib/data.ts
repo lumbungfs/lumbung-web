@@ -16,7 +16,7 @@ export class ApiError extends Error {
 /** Answers from Cloudflare or a proxy when the server behind it is off or hangs, and 0. */
 const downStatus = new Set([0, 502, 503, 504, 520, 521, 522, 523, 524, 530]);
 export const isDown = (e: unknown) => e instanceof ApiError && downStatus.has(e.status);
-const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+export const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function request<T>(path: string, init: RequestInit | undefined, timeout: number): Promise<T> {
   try {
@@ -122,6 +122,9 @@ export async function listFiles({ folder, q, collection, type, sort }: ListQuery
   );
   return { items: files.map((f) => toItem(f.storage ?? locate(folder).storage, f)), total, folders };
 }
+
+/** Lets the server look for files that were changed outside Lumbung. It answers at once and looks in the background. */
+export const rescan = () => api('reindex');
 
 /** `hdd/a/b.txt` → `hdd/a` */
 export const parentOf = (id: string) => id.slice(0, id.lastIndexOf('/'));
