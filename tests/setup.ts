@@ -5,6 +5,9 @@ import { promisify } from 'node:util';
 
 const run = promisify(execFile);
 
+/** Stands in for the API's address in the build. server.ts puts the real one in while serving. */
+export const API_URL = 'http://lumbung-api.test';
+
 export const apiProgram = resolve('node_modules/.cache/lumbung-api.exe'); // the extension is harmless on Linux
 
 /** Builds the website and the real API once, before all tests. */
@@ -14,6 +17,6 @@ export default async function () {
   await Promise.all([
     run('go', ['build', '-o', apiProgram, './cmd/api'], { cwd: api }),
     // Mode "test" skips .env.production, which may point at a real server.
-    run(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--mode', 'test'], { env: { ...process.env, VITE_API_URL: '' } }),
+    run(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--mode', 'test'], { env: { ...process.env, VITE_API_URL: API_URL } }),
   ]);
 }
