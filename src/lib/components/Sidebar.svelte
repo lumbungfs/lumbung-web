@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { folderUrl } from '#lib/data.ts';
+  import { folderUrl, label } from '#lib/data.ts';
   import { formatSize } from '#lib/format.ts';
   import type { Collection, Storage } from '#lib/types.ts';
   import ClockCounterClockwiseIcon from 'phosphor-svelte/lib/ClockCounterClockwiseIcon';
@@ -63,7 +63,7 @@
             <a href={folderUrl(s.name)} class="{link(current)} items-start" aria-current={current ? 'page' : undefined}>
               <HardDriveIcon size={18} weight={current ? 'fill' : 'regular'} class="mt-0.5 shrink-0" />
               <span class="min-w-0 flex-1">
-                <span class="block truncate">{s.name}</span>
+                <span class="block truncate">{label(s.name)}</span>
                 {#if s.total}
                   {@const percent = Math.round((s.used / s.total) * 100)}
                   <span class="mt-1.5 block h-1 overflow-hidden rounded-full bg-ink/10">
