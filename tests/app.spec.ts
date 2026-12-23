@@ -117,6 +117,31 @@ test('search and photos from every folder', async ({ page, server }) => {
   await expect(page.getByRole('searchbox')).toHaveValue('');
 });
 
+test('refresh shows files changed elsewhere', async ({ page, server }) => {
+  await login(page);
+  await expect(page.getByText('This folder is empty')).toBeVisible();
+  server.put('dari-hp.txt');
+  await page.getByRole('button', { name: 'Refresh' }).click();
+  await expect(card(page, 'dari-hp.txt')).toBeVisible();
+
+  await page.getByRole('link', { name: 'Recent' }).click();
+  await expect(card(page, 'dari-hp.txt')).toBeVisible();
+  server.put('Dalam/dari-ssh.txt');
+  await page.getByRole('button', { name: 'Refresh' }).click();
+  await expect(card(page, 'dari-ssh.txt')).toBeVisible();
+
+  await page.goto('/folders/hdd');
+  await expect(card(page, 'Dalam')).toBeVisible();
+  server.put('lagi.txt');
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); // back on this tab
+  await expect(card(page, 'lagi.txt')).toBeVisible();
+
+  server.mode = 'down';
+  await page.getByRole('button', { name: 'Refresh' }).click();
+  await expect(page.getByRole('alert')).toContainText('Could not refresh');
+  await expect(card(page, 'lagi.txt'), 'the files stay').toBeVisible();
+});
+
 test('viewer and preview cache', async ({ page, server }) => {
   server.put('a.png', PNG);
   server.put('b.png', PNG);
@@ -181,7 +206,7 @@ test('dark mode and list view are remembered', async ({ page, server }) => {
 
 test('fits on a phone', async ({ page, server }) => {
   server.put('Laporan keuangan dengan nama yang panjang banget sampai kepotong di layar kecil.xlsx');
-  await page.setViewportSize({ width: 390, height: 800 });
+  await page.setViewportSize({ width: 360, height: 800 });
   await login(page);
   const sideways = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   await expect(cards(page)).toHaveCount(1);
