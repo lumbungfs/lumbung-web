@@ -37,11 +37,13 @@ const listen = async (server: http.Server) => {
 };
 
 /** Every test gets its own API with an empty disk, and the built website in front of it (like nginx.conf). */
-export const test = base.extend<{ server: Server; errors: string[]; apart: boolean }>({
+export const test = base.extend<{ server: Server; errors: string[]; apart: boolean; host: string }>({
   /** Website and API on different addresses, like on Vercel or Cloudflare. Otherwise on one, like in Docker. */
   apart: [false, { option: true }],
+  /** lumbung.lan is this machine too, but the browser treats it like any address without HTTPS. */
+  host: ['localhost', { option: true }],
 
-  server: async ({ apart }, use) => {
+  server: async ({ apart, host }, use) => {
     const dir = mkdtempSync(join(tmpdir(), 'lumbung-test-'));
     const disk = join(dir, 'disk');
     mkdirSync(disk);
@@ -52,7 +54,7 @@ export const test = base.extend<{ server: Server; errors: string[]; apart: boole
 
     const site = http.createServer((req, res) => handle(req, res));
     const apiSite = http.createServer((req, res) => handle(req, res));
-    const url = `http://localhost:${await listen(site)}`;
+    const url = `http://${host}:${await listen(site)}`;
     const apiUrl = apart ? `http://localhost:${await listen(apiSite)}` : '';
 
     const api = spawn(apiProgram, {
