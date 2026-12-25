@@ -91,7 +91,7 @@
     if (from !== data) return;
     version++;
     list = l;
-    storages = s;
+    storages = s.storages;
   }
 
   let refreshing = false;
@@ -339,7 +339,7 @@
 
 <AppShell ondropfiles={upload} bind:menuOpen>
   {#snippet sidebar()}
-    <Sidebar {storages} {folder} collection={query.collection} onlogout={signOut} />
+    <Sidebar {storages} version={data.version} {folder} collection={query.collection} onlogout={signOut} />
   {/snippet}
 
   <Header
