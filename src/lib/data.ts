@@ -86,9 +86,10 @@ const toItem = (storage: string, f: ApiFile): FileItem => ({
   updatedAt: f.mod_time,
 });
 
-export async function listStorages(): Promise<Storage[]> {
-  const { storages } = await api<{ storages: ApiStorage[] }>('');
-  return storages.map((s) => ({ name: s.name, used: s.used_size, total: s.total_size }));
+/** `version` is that of the API, and missing before 1.2.0. */
+export async function listStorages(): Promise<{ storages: Storage[]; version?: string }> {
+  const { storages, version } = await api<{ storages: ApiStorage[]; version?: string }>('');
+  return { storages: storages.map((s) => ({ name: s.name, used: s.used_size, total: s.total_size })), version };
 }
 
 /** Files per request. */
