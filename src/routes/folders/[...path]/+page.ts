@@ -20,9 +20,9 @@ export async function load({ params, url }) {
   const empty: List = { items: [], total: 0, folders: 0 };
 
   try {
-    const [storages, list] = await Promise.all([listStorages(), folder || q || query.collection ? listFiles(query) : empty]);
+    const [{ storages, version }, list] = await Promise.all([listStorages(), folder || q || query.collection ? listFiles(query) : empty]);
     if (!folder && !q && !query.collection && storages.length === 1) redirect(307, folderUrl(storages[0]!.name));
-    return { query, storages, list };
+    return { query, storages, version, list };
   } catch (e) {
     if (!(e instanceof ApiError)) throw e;
     if (e.status === 401) redirect(307, '/login');
