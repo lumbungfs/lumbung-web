@@ -2,6 +2,7 @@
   import { folderUrl, label } from '#lib/data.ts';
   import { formatSize } from '#lib/format.ts';
   import type { Collection, Storage } from '#lib/types.ts';
+  import { findUpdate } from '#lib/update.ts';
   import ClockCounterClockwiseIcon from 'phosphor-svelte/lib/ClockCounterClockwiseIcon';
   import FileTextIcon from 'phosphor-svelte/lib/FileTextIcon';
   import FilmStripIcon from 'phosphor-svelte/lib/FilmStripIcon';
@@ -13,8 +14,10 @@
   import SunIcon from 'phosphor-svelte/lib/SunIcon';
   import Logo from './Logo.svelte';
 
-  let { storages, folder, collection, onlogout }: {
+  let { storages, version, folder, collection, onlogout }: {
     storages: Storage[];
+    /** Of the API. */
+    version?: string;
     folder: string;
     collection: Collection | null;
     onlogout: () => void;
@@ -27,6 +30,11 @@
     { id: 'audio', label: 'Music', icon: MusicNotesIcon },
     { id: 'document', label: 'Documents', icon: FileTextIcon },
   ];
+  let update = $state<string | null>(null);
+  $effect(() => {
+    if (version) findUpdate(version).then((found) => (update = found));
+  });
+
   // Follows the system until the button is used.
   let dark = $state((localStorage.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark');
   function toggleTheme() {
@@ -83,4 +91,12 @@
     {#if dark}<SunIcon size={18} /> Light mode{:else}<MoonIcon size={18} /> Dark mode{/if}
   </button>
   <button type="button" class={link(false)} onclick={onlogout}><SignOutIcon size={18} /> Log out</button>
+  {#if version}
+    <p class="px-2.5 pt-2 text-[12.5px] text-mute">
+      Lumbung {version}
+      {#if update}
+        <a href="https://lumbungfs.rynds.my.id/docs/install#update-to-a-new-version" target="_blank" rel="noreferrer" class="block rounded text-accent underline underline-offset-3">Update available: {update}</a>
+      {/if}
+    </p>
+  {/if}
 </div>
