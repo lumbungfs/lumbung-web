@@ -460,7 +460,7 @@ export interface PublicFileShare {
 }
 
 export interface PublicFolderShare {
-  kind: "Folder";
+  kind: "folder";
   id: string;
   name: string;
   path: string;
@@ -472,12 +472,12 @@ export interface PublicFolderShare {
 
 export type PublicShare = PublicFileShare | PublicFolderShare;
 
-export const getPublicShare = (id: string, path: "/"): Promise<PublicShare> =>
+export const getPublicShare = (id: string, path = "/"): Promise<PublicShare> =>
   publicRequests<PublicShare>(
     `${encodeURIComponent(id)}?${new URLSearchParams({ path })}`,
   );
 
-export const publicRawUrl = (id: string, path = "/", download: false) => {
+export const publicRawUrl = (id: string, path = "/", download = false) => {
   const params = new URLSearchParams({ path });
   if (download) {
     params.set("download", "1");
