@@ -36,6 +36,7 @@
   } from "#lib/data.ts";
   import type { FileItem, FileKind, Sort, View } from "#lib/types.ts";
   import XIcon from "phosphor-svelte/lib/XIcon";
+  import ShareDialog from "#lib/components/ShareDialog.svelte";
 
   let { data } = $props();
   const query = $derived(data.query);
@@ -571,6 +572,10 @@
     }}
     onclose={() => (viewing = null)}
   />
+{/if}
+
+{#if sharing}
+  <ShareDialog item={sharing} onclose={() => (sharing = null)} />
 {/if}
 
 <Dialog bind:this={dialog} />
